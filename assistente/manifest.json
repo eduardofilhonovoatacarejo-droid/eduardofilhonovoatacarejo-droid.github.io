@@ -1,0 +1,13 @@
+{
+  "name": "Assistente",
+  "short_name": "Assistente",
+  "description": "Meu assistente pessoal (PCs + nuvem)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f1f1f",
+  "theme_color": "#181818",
+  "icons": [
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

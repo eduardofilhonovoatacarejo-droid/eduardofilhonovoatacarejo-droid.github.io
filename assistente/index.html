@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181818">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg">
+<link rel="apple-touch-icon" href="icone.svg">
+<title>Assistente</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; background: #1f1f1f; color: #ccc; display: grid; place-items: center;
+    font: 15px/1.5 "Segoe UI", system-ui, Roboto, sans-serif; padding: 20px; }
+  .caixa { width: min(420px, 100%); text-align: center; }
+  .logo { font-size: 44px; color: #d97757; }
+  h1 { font-size: 20px; font-weight: 500; color: #eee; margin: 4px 0 18px; }
+  .pc { display: flex; align-items: center; gap: 12px; text-align: left; background: #252526; border: 1px solid #3c3c3c;
+    border-radius: 10px; padding: 12px 14px; margin: 0 0 10px; color: inherit; text-decoration: none; }
+  .pc b { display: block; color: #eee; font-weight: 500; }
+  .pc small { color: #8b8b8b; }
+  .bola { width: 12px; height: 12px; border-radius: 50%; background: #666; flex: none; }
+  .on .bola { background: #89d185; box-shadow: 0 0 8px #89d185; }
+  .off { opacity: .6; }
+  .nuvem { display: block; background: #0078d4; color: #fff; border-radius: 10px; padding: 13px; text-decoration: none;
+    margin-top: 16px; font-weight: 500; }
+  .nota { color: #8b8b8b; font-size: 12.5px; margin-top: 14px; }
+  .seta { margin-left: auto; color: #4daafc; }
+</style>
+</head>
+<body>
+<div class="caixa">
+  <div class="logo">✻</div>
+  <h1>Assistente</h1>
+  <div id="pcs"><div class="nota">Verificando os computadores…</div></div>
+  <a class="nuvem" href="https://claude.ai/code" id="nuvem">☁️ Usar na nuvem (funciona com os PCs desligados)</a>
+  <div class="nota" id="nota"></div>
+</div>
+<script>
+// Cada PC publica um "sinal de vida" a cada 5 min no ramo status-<apelido> deste site.
+const PCS = [
+  { apelido: "casa", nome: "PC de casa", url: "https://estudio3d-desktopng8brdl-8770.brs.devtunnels.ms/" },
+  { apelido: "trabalho", nome: "PC do trabalho", url: null }
+];
+const BASE = "https://raw.githubusercontent.com/eduardofilhonovoatacarejo-droid/eduardofilhonovoatacarejo-droid.github.io/";
+const LIMITE_MIN = 12;
+
+async function sinal(p) {
+  try {
+    const r = await fetch(BASE + "status-" + p.apelido + "/status.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+function haQuanto(seg) {
+  const m = Math.round(seg / 60);
+  if (m < 2) return "agora mesmo";
+  if (m < 60) return `há ${m} min`;
+  const h = Math.round(m / 60);
+  return h < 48 ? `há ${h} h` : `há ${Math.round(h / 24)} dias`;
+}
+(async () => {
+  const lista = await Promise.all(PCS.map(async p => ({ ...p, s: await sinal(p) })));
+  const div = document.getElementById("pcs"); div.innerHTML = "";
+  let ligado = null;
+  for (const p of lista) {
+    const url = (p.s && p.s.url) || p.url;
+    if (!url && !p.s) continue;
+    const idade = p.s ? (Date.now() / 1000 - p.s.hora) : Infinity;
+    const on = p.s && p.s.servidor && idade < LIMITE_MIN * 60;
+    if (on && !ligado) ligado = { ...p, url };
+    const a = document.createElement(on ? "a" : "div");
+    a.className = "pc " + (on ? "on" : "off");
+    if (on) a.href = url;
+    a.innerHTML = `<span class="bola"></span><span><b>${p.nome}</b><small>${on ? "ligado — toque para abrir"
+      : (p.s ? "desligado · visto " + haQuanto(idade) : "ainda não configurado")}</small></span>${on ? '<span class="seta">➜</span>' : ""}`;
+    div.append(a);
+  }
+  const nota = document.getElementById("nota");
+  if (ligado && !sessionStorage.getItem("ficar")) {
+    nota.textContent = `Abrindo o ${ligado.nome}…`;
+    sessionStorage.setItem("ficar", "1");   // ao voltar para esta tela, não redireciona de novo
+    setTimeout(() => location.href = ligado.url, 700);
+  } else if (!ligado) {
+    nota.textContent = "Os PCs estão desligados. Use a nuvem: lá o Claude tem a central (conversas, memórias e Estúdio 3D), mas não mexe nos arquivos dos PCs.";
+  }
+})();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
