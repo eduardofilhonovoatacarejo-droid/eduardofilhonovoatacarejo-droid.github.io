@@ -43,14 +43,15 @@ const PCS = [
   { apelido: "casa", nome: "PC de casa", url: "https://estudio3d-desktopng8brdl-8770.brs.devtunnels.ms/" },
   { apelido: "trabalho", nome: "PC do trabalho", url: null }
 ];
-const BASE = "https://raw.githubusercontent.com/eduardofilhonovoatacarejo-droid/eduardofilhonovoatacarejo-droid.github.io/";
+// API do GitHub (sempre atual; o raw.githubusercontent.com guarda cópia antiga por vários minutos)
+const API = "https://api.github.com/repos/eduardofilhonovoatacarejo-droid/eduardofilhonovoatacarejo-droid.github.io/contents/status.json?ref=status-";
 const LIMITE_MIN = 12;
 
 async function sinal(p) {
   try {
-    const r = await fetch(BASE + "status-" + p.apelido + "/status.json?t=" + Date.now(), { cache: "no-store" });
+    const r = await fetch(API + p.apelido, { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } });
     if (!r.ok) return null;
-    return await r.json();
+    return JSON.parse((await r.text()).replace(/^﻿/, ""));
   } catch (e) { return null; }
 }
 function haQuanto(seg) {
