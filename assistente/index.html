@@ -27,14 +27,20 @@
     margin-top: 16px; font-weight: 500; }
   .nota { color: #8b8b8b; font-size: 12.5px; margin-top: 14px; }
   .seta { margin-left: auto; color: #4daafc; }
+  .secao { text-align: left; color: #8b8b8b; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin: 18px 2px 8px; }
+  .ic { font-size: 22px; flex: none; width: 28px; text-align: center; }
 </style>
 </head>
 <body>
 <div class="caixa">
   <div class="logo">✻</div>
   <h1>Assistente</h1>
+  <div class="secao">☁️ Sempre disponível — 24h, sem precisar dos PCs</div>
+  <a class="pc on" href="https://claude.ai/duet"><span class="ic">🤝</span><span><b>Duet — assistente 24h</b><small>vigia e-mail e agenda, faz tarefas sozinho, resumo toda manhã</small></span><span class="seta">➜</span></a>
+  <a class="pc on" href="https://claude.ai/new"><span class="ic">💬</span><span><b>Conversar / pesquisar</b><small>perguntas, pesquisas na internet, Gmail, Drive, Planilhas</small></span><span class="seta">➜</span></a>
+  <a class="pc on" href="https://claude.ai/code"><span class="ic">🧩</span><span><b>Central na nuvem</b><small>conversas, memórias e Estúdio 3D (repositório claude-central)</small></span><span class="seta">➜</span></a>
+  <div class="secao">💻 Computadores — quando estiverem ligados</div>
   <div id="pcs"><div class="nota">Verificando os computadores…</div></div>
-  <a class="nuvem" href="https://claude.ai/code" id="nuvem">☁️ Usar na nuvem (funciona com os PCs desligados)</a>
   <div class="nota" id="nota"></div>
 </div>
 <script>
@@ -79,13 +85,8 @@ function haQuanto(seg) {
     div.append(a);
   }
   const nota = document.getElementById("nota");
-  if (ligado && !sessionStorage.getItem("ficar")) {
-    nota.textContent = `Abrindo o ${ligado.nome}…`;
-    sessionStorage.setItem("ficar", "1");   // ao voltar para esta tela, não redireciona de novo
-    setTimeout(() => location.href = ligado.url, 700);
-  } else if (!ligado) {
-    nota.textContent = "Os PCs estão desligados. Use a nuvem: lá o Claude tem a central (conversas, memórias e Estúdio 3D), mas não mexe nos arquivos dos PCs.";
-  }
+  if (!ligado) nota.textContent = "PCs desligados: use as opções da nuvem acima. Tudo que for feito lá volta para a central e os PCs pegam quando ligarem.";
+  else nota.textContent = "PC ligado: abra por ele quando precisar mexer em arquivos, programas ou impressão.";
 })();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
